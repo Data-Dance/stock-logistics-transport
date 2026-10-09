@@ -12,6 +12,11 @@
                 <field name="driver_id" />
                 <field name="route_id" groups="tms.group_tms_route" />
                 <field name="stage_id" />
+                <field
+                    name="company_id"
+                    groups="base.group_multi_company"
+                    optional="hide"
+                />
                 <button
                     name="button_start_order"
                     type="object"
@@ -89,6 +94,7 @@
                     </div>
                     <group>
                         <group>
+                            <field name="company_id" groups="base.group_multi_company" />
                             <field name="tms_team_id" groups="tms.group_tms_team" />
 
                             <field

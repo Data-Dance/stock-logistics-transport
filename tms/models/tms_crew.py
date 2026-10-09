@@ -7,6 +7,7 @@ from odoo import fields, models
 class TMSCrew(models.Model):
     _name = "tms.crew"
     _description = "Transport Management System Crew"
+    _check_company_auto = True
 
     # _inherit = ["mail.thread", "mail.activity.mixin"]
 
@@ -25,7 +26,9 @@ class TMSCrew(models.Model):
         "tms_crew_personnel_rel",
         string="Other Personnel",
     )
-    default_vehicle_id = fields.Many2one("fleet.vehicle", string="Default Vehicle")
+    default_vehicle_id = fields.Many2one(
+        "fleet.vehicle", string="Default Vehicle", check_company=True
+    )
 
     company_id = fields.Many2one(
         "res.company",
@@ -36,6 +39,8 @@ class TMSCrew(models.Model):
         help="Company related to this order",
     )
 
-    tms_team_id = fields.Many2one("tms.team")
+    tms_team_id = fields.Many2one("tms.team", check_company=True)
 
-    _name_uniq = models.Constraint("unique (name)", "Crew name already exists!")
+    _name_uniq = models.Constraint(
+        "unique (name, company_id)", "Crew name already exists in this company!"
+    )

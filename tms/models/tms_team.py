@@ -115,4 +115,6 @@ class TMSTeam(models.Model):
 
             team.trips_todo_count = sum(count for _stage, count in data)
 
-    _name_uniq = models.Constraint("unique (name)", "Team name already exists!")
+    _name_uniq = models.Constraint(
+        "unique (name, company_id)", "Team name already exists in this company!"
+    )

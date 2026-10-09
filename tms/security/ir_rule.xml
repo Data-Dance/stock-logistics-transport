@@ -7,23 +7,54 @@ License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
         <field name="name">TMS Orders Entry</field>
         <field name="model_id" ref="model_tms_order" />
         <field name="global" eval="True" />
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
 
     <record id="tms_route_comp_rule" model="ir.rule">
         <field name="name">TMS Routes Entry</field>
         <field name="model_id" ref="model_tms_route" />
         <field name="global" eval="True" />
+        <field
+            name="domain_force"
+        >['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
     </record>
 
     <record id="tms_stage_comp_rule" model="ir.rule">
         <field name="name">TMS Stages Entry</field>
         <field name="model_id" ref="model_tms_stage" />
         <field name="global" eval="True" />
+        <field
+            name="domain_force"
+        >['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
     </record>
 
     <record id="tms_team_comp_rule" model="ir.rule">
         <field name="name">TMS Teams Entry</field>
         <field name="model_id" ref="model_tms_team" />
         <field name="global" eval="True" />
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="tms_crew_comp_rule" model="ir.rule">
+        <field name="name">TMS Crews Entry</field>
+        <field name="model_id" ref="model_tms_crew" />
+        <field name="global" eval="True" />
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="tms_insurance_comp_rule" model="ir.rule">
+        <field name="name">TMS Insurances Entry</field>
+        <field name="model_id" ref="model_tms_insurance" />
+        <field name="global" eval="True" />
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="tms_driver_comp_rule" model="ir.rule">
+        <field name="name">TMS Drivers Entry</field>
+        <field name="model_id" ref="model_tms_driver" />
+        <field name="global" eval="True" />
+        <field
+            name="domain_force"
+        >['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
     </record>
 </odoo>

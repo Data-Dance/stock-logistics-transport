@@ -11,6 +11,7 @@ class TMSOrder(models.Model):
     _name = "tms.order"
     _description = "Transport Management System Order"
     _inherit = ["mail.thread", "mail.activity.mixin"]
+    _check_company_auto = True
 
     active = fields.Boolean(default=True)
 
@@ -36,7 +37,11 @@ class TMSOrder(models.Model):
 
     route = fields.Boolean(string="Use predefined route")
     route_id = fields.Many2one(
-        "tms.route", compute="_compute_route_id", store=True, readonly=False
+        "tms.route",
+        compute="_compute_route_id",
+        store=True,
+        readonly=False,
+        check_company=True,
     )
     route_origin = fields.Char(
         related="route_id.origin_location_id.display_name", string="Route origin"
@@ -72,10 +77,13 @@ class TMSOrder(models.Model):
         compute="_compute_vehicle_id_set_driver",
         store=True,
         readonly=False,
+        check_company=True,
     )
-    vehicle_id = fields.Many2one("fleet.vehicle", string="Vehicle")
-    tms_team_id = fields.Many2one("tms.team", string="Team")
-    crew_id = fields.Many2one("tms.crew", string="Crew")
+    vehicle_id = fields.Many2one(
+        "fleet.vehicle", string="Vehicle", check_company=True
+    )
+    tms_team_id = fields.Many2one("tms.team", string="Team", check_company=True)
+    crew_id = fields.Many2one("tms.crew", string="Crew", check_company=True)
 
     stage_id = fields.Many2one(
         "tms.stage",
@@ -267,7 +275,9 @@ class TMSOrder(models.Model):
     )
 
     # Constraints
-    _name_uniq = models.Constraint("unique (name)", "Trip name already exists!")
+    _name_uniq = models.Constraint(
+        "unique (name, company_id)", "Trip name already exists in this company!"
+    )
     _duration_ge_zero = models.Constraint(
         "CHECK (scheduled_duration >= 0)",
         "Scheduled duration must be greater than or equal to zero!",
@@ -343,7 +353,16 @@ class TMSOrder(models.Model):
     def create(self, vals_list):
         for vals in vals_list:
             if vals.get("name", self.env._("New")) == self.env._("New"):
-                vals["name"] = self.env["ir.sequence"].next_by_code("tms.order")
+                # Use the trip's own company so a company-specific "tms.order"
+                # sequence, when one exists, numbers the trips of that company.
+                company = self.env["res.company"].browse(
+                    vals.get("company_id") or self.env.company.id
+                )
+                vals["name"] = (
+                    self.env["ir.sequence"]
+                    .with_company(company)
+                    .next_by_code("tms.order")
+                )
 
         return super().create(vals_list)
 

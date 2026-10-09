@@ -7,7 +7,7 @@ from odoo import api, fields, models
 
 class PurchaseOrder(models.Model):
     _inherit = "purchase.order"
-    trip_id = fields.Many2one("tms.order")
+    trip_id = fields.Many2one("tms.order", check_company=True)
     vehicle_ids = fields.One2many("fleet.vehicle", "purchase_order_id")
     vehicle_count = fields.Integer(compute="_compute_vehicle_count", readonly=True)
 

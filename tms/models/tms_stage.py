@@ -83,9 +83,13 @@ class TMSStage(models.Model):
             sequence = vals.get("sequence")
             if stage_type is None or sequence is None:
                 continue
-            if self.search_count(
-                [("stage_type", "=", stage_type), ("sequence", "=", sequence)]
-            ):
+            # A stage without company is shared, so it clashes with every
+            # company's stages; a company stage only with its own and shared ones.
+            domain = [("stage_type", "=", stage_type), ("sequence", "=", sequence)]
+            company_id = vals.get("company_id", self.env.company.id)
+            if company_id:
+                domain += [("company_id", "in", (company_id, False))]
+            if self.sudo().with_context(active_test=False).search_count(domain):
                 raise ValidationError(
                     self.env._(
                         "Cannot create TMS Stage because "

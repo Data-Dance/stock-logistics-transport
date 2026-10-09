@@ -6,3 +6,4 @@ from . import test_tms_team
 from . import test_tms_crew
 from . import test_fleet_vehicle
 from . import test_tms_stage
+from . import test_multi_company

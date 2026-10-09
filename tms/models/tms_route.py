@@ -14,6 +14,13 @@ class TMSRoute(models.Model):
 
     active = fields.Boolean(default=True)
     name = fields.Char(string="Route Name", required=True)
+    company_id = fields.Many2one(
+        "res.company",
+        string="Company",
+        index=True,
+        default=lambda self: self.env.company,
+        help="Leave empty to share the route between companies.",
+    )
     origin_location_id = fields.Many2one(
         "res.partner",
         string="Origin Location",

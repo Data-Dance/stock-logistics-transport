@@ -35,6 +35,10 @@
                     </div>
                     <group>
                         <group string="Route Details">
+                            <field
+                                name="company_id"
+                                groups="base.group_multi_company"
+                            />
                             <label for="distance">Distance</label>
                             <div class="d-flex w-75">
                                 <field name="distance" class="w-75" />
