@@ -3,6 +3,7 @@
 from markupsafe import Markup
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 
 class SaleOrder(models.Model):
@@ -86,7 +87,7 @@ class SaleOrder(models.Model):
         created_tms_orders = self.env["tms.order"]
 
         for sale in self:
-            new_tms_orders = self._tms_generate()
+            new_tms_orders = sale._tms_generate()
 
             if len(new_tms_orders) > 0:
                 created_tms_orders |= new_tms_orders
@@ -141,22 +142,79 @@ class SaleOrder(models.Model):
     def remove_lines_with_trips(
         self, initial_trips, initial_line_ids, initial_quantities
     ):
+        """Drop the trips that no longer have a line, or exceed a lowered quantity.
+
+        Only trips that have not started (see ``tms.order._tms_sale_is_removable``)
+        are deleted; any other trip blocks the change instead of disappearing
+        together with its history.
+        """
+        self.ensure_one()
+        to_delete = self.env["tms.order"]
         current_order_line_ids = set(self.order_line.ids)
         removed_lines = initial_line_ids - current_order_line_ids
 
         if removed_lines:
-            trips_to_delete = initial_trips.filtered(
-                lambda trip_id: not (trip_id.sale_line_id & self.order_line)
+            to_delete |= initial_trips.filtered(
+                lambda trip_id: trip_id.sale_id == self
+                and not (trip_id.sale_line_id & self.order_line)
             )
-            if trips_to_delete:
-                trips_to_delete.unlink()
 
         for line in self.order_line:
-            if line.id in initial_quantities:
-                if line.product_uom_qty < initial_quantities[line.id]:
-                    trips_to_delete = line.tms_order_ids[:1]
-                    if trips_to_delete:
-                        trips_to_delete.unlink()
+            if line.id not in initial_quantities:
+                continue
+            lowered = initial_quantities[line.id] - line.product_uom_qty
+            excess = len(line.tms_order_ids) - int(line.product_uom_qty)
+            count = min(int(lowered), excess) if lowered > 0 else 0
+            if count > 0:
+                # newest first: the trips most likely still untouched
+                to_delete |= line.tms_order_ids.sorted("id", reverse=True)[:count]
+
+        blocked = to_delete.filtered(lambda t: not t._tms_sale_is_removable())
+        if blocked:
+            raise UserError(
+                self.env._(
+                    "These transport orders have already started, are completed "
+                    "or have purchase orders, so they cannot be removed together "
+                    "with the sale order line: %s",
+                    ", ".join(blocked.mapped("name")),
+                )
+            )
+        to_delete.unlink()
+
+    def _tms_stage_for_state(self, state):
+        """Trip stage matching a sale order state, or None to leave trips alone."""
+        return {
+            "draft": self.env.ref("tms.tms_stage_order_draft"),
+            "sent": self.env.ref("tms.tms_stage_order_draft"),
+            "sale": self.env.ref("tms.tms_stage_order_confirmed"),
+            "cancel": self.env.ref("tms.tms_stage_order_cancelled"),
+        }.get(state)
+
+    def _tms_sync_trip_stages(self, initial_states):
+        """Follow a sale order state change on its trips.
+
+        Only orders whose state really changed are considered, and a trip that is
+        completed is never moved. Confirming the order only advances trips that are
+        still in draft or cancelled; a trip already under way keeps its stage.
+        """
+        draft = self.env.ref("tms.tms_stage_order_draft")
+        cancelled = self.env.ref("tms.tms_stage_order_cancelled")
+        for order in self:
+            if initial_states.get(order.id) == order.state:
+                continue
+            stage = order._tms_stage_for_state(order.state)
+            if not stage:
+                continue
+            trips = order.order_line.tms_order_ids.filtered(
+                lambda t, stage=stage: t.stage_id != stage
+                and not t.stage_id.is_completed
+            )
+            if stage == self.env.ref("tms.tms_stage_order_confirmed"):
+                trips = trips.filtered(
+                    lambda t: not t.stage_id or t.stage_id in (draft | cancelled)
+                )
+            if trips:
+                trips.write({"stage_id": stage.id})
 
     def _refresh_tms_trip_lines(self):
         self.order_line._compute_sale_order_line_tms()
@@ -173,33 +231,31 @@ class SaleOrder(models.Model):
                 order.invalidate_recordset(["tms_order_ids", "tms_order_count"])
         return orders
 
-    @api.model
     def write(self, vals):
-        initial_trips = self.env["tms.order"].search(
-            [("sale_line_id", "in", self.order_line.ids)]
-        )
-        initial_order_line_ids = set(self.order_line.ids)
-        initial_quantities = {line.id: line.product_uom_qty for line in self.order_line}
+        track_lines = "order_line" in vals
+        if track_lines:
+            initial = {
+                order.id: (
+                    self.env["tms.order"].search(
+                        [("sale_line_id", "in", order.order_line.ids)]
+                    ),
+                    set(order.order_line.ids),
+                    {line.id: line.product_uom_qty for line in order.order_line},
+                )
+                for order in self
+            }
+        initial_states = {order.id: order.state for order in self}
 
         result = super().write(vals)
 
-        if "order_line" in vals:
-            self._refresh_tms_trip_lines()
-            self.remove_lines_with_trips(
-                initial_trips, initial_order_line_ids, initial_quantities
-            )
-            self._action_create_new_trips()
+        if track_lines:
+            for order in self:
+                trips, line_ids, quantities = initial[order.id]
+                order._refresh_tms_trip_lines()
+                order.remove_lines_with_trips(trips, line_ids, quantities)
+                order._action_create_new_trips()
 
         if "state" in vals:
-            if self.state == "sale":
-                stage = self.env.ref("tms.tms_stage_order_confirmed")
-            elif self.state == "cancel":
-                stage = self.env.ref("tms.tms_stage_order_cancelled")
-            else:
-                stage = self.env.ref("tms.tms_stage_order_draft")
-
-            for line in self.order_line:
-                for trip in line.tms_order_ids:
-                    trip.stage_id = stage
+            self._tms_sync_trip_stages(initial_states)
 
         return result

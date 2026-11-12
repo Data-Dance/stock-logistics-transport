@@ -188,7 +188,18 @@ class SaleOrderLine(models.Model):
     def _compute_amount(self):
         return super()._compute_amount()
 
-    @api.model
+    def _tms_update_qty_delivered(self):
+        """Each trip of a line delivers an equal share of its quantity."""
+        for line in self:
+            trips = line.tms_order_ids
+            if not trips:
+                continue
+            done = len(trips.filtered("stage_id.is_completed"))
+            qty = line.product_uom_qty * done / len(trips)
+            line.qty_delivered = (
+                line.product_uom_id.round(qty) if line.product_uom_id else qty
+            )
+
     def write(self, vals):
         line = super().write(vals)
         for trip in self.tms_order_ids:

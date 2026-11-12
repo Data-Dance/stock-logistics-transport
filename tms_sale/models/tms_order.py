@@ -107,10 +107,21 @@ class TMSOrder(models.Model):
             self._sync_passenger_seat_tickets()
 
         if "stage_id" in vals:
-            stage = self.env.ref("tms.tms_stage_order_completed")
-            if vals["stage_id"] == stage.id:
-                for order in self:
-                    for line in order.sale_id.order_line:
-                        line.qty_delivered = line.product_uom_qty
+            self.sale_line_id._tms_update_qty_delivered()
 
         return result
+
+    def _tms_sale_is_removable(self):
+        """Whether the trip may be deleted along with its sale order line.
+
+        Extended by modules that hang more on a trip. Purchase orders are checked
+        here because ``tms_purchase`` does not depend on this module.
+        """
+        self.ensure_one()
+        if "purchase_ids" in self._fields and self.purchase_ids:
+            return False
+        return not self.stage_id or self.stage_id in (
+            self.env.ref("tms.tms_stage_order_draft")
+            | self.env.ref("tms.tms_stage_order_confirmed")
+            | self.env.ref("tms.tms_stage_order_cancelled")
+        )
