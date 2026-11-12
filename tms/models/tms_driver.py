@@ -128,3 +128,12 @@ class TmsDriver(models.Model):
 
     def action_view_stock_serial(self):
         return self.partner_id.action_view_stock_serial()
+
+    # partner_external_map adds map buttons to the partner form, which the
+    # driver form extends; without these, updating tms fails view validation
+    # wherever partner_external_map is installed.
+    def open_map(self):
+        return self.partner_id.open_map()
+
+    def open_route_map(self):
+        return self.partner_id.open_route_map()
