@@ -54,7 +54,7 @@
         <field name="inherit_id" ref="tms.tms_order_report_view_graph" />
         <field name="arch" type="xml">
             <xpath expr="//graph" position="inside">
-                <field name="total_revenue" string="Revenues" type="measure" />
+                <field name="total_revenue" string="Profit" type="measure" />
             </xpath>
         </field>
     </record>
@@ -67,7 +67,7 @@
             <xpath expr="//pivot" position="inside">
                 <field name="total_expenses" type="measure" string="Total Expenses" />
                 <field name="total_income" type="measure" string="Total Income" />
-                <field name="total_revenue" type="measure" string="Total Revenue" />
+                <field name="total_revenue" type="measure" string="Total Profit" />
             </xpath>
         </field>
     </record>

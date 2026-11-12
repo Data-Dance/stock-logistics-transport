@@ -13,18 +13,45 @@ class TMSRoute(models.Model):
         copy=False,
     )
     total_revenue = fields.Float(
+        string="Total Profit",
         default=0,
         readonly=True,
         compute="_compute_total_revenue",
         store=True,
         groups="analytic.group_analytic_accounting",
+        help="Total income minus total expenses of the route's analytic account. "
+        "The field keeps its historical name; it holds the profit, not revenue.",
     )
     total_expenses = fields.Float(
-        default=0, readonly=True, groups="analytic.group_analytic_accounting"
+        default=0,
+        readonly=True,
+        compute="_compute_analytic_totals",
+        store=True,
+        groups="analytic.group_analytic_accounting",
     )
     total_income = fields.Float(
-        default=0, readonly=True, groups="analytic.group_analytic_accounting"
+        default=0,
+        readonly=True,
+        compute="_compute_analytic_totals",
+        store=True,
+        groups="analytic.group_analytic_accounting",
     )
+
+    @api.depends("analytic_account_id")
+    def _compute_analytic_totals(self):
+        # Summed from the analytic lines rather than incremented on their
+        # creation, so deleting or changing a line is reflected too. Analytic
+        # lines retrigger this through ``account.analytic.line``.
+        plan = self.env.ref(
+            "tms_account.tms_route_analytic_plan", raise_if_not_found=False
+        )
+        totals = self.env["account.analytic.line"]._tms_totals_by_account(
+            plan, self.analytic_account_id
+        )
+        for record in self:
+            income, expenses = totals.get(record.analytic_account_id.id, (0.0, 0.0))
+            record.total_income = income
+            record.total_expenses = expenses
 
     @api.depends("total_expenses", "total_income")
     def _compute_total_revenue(self):

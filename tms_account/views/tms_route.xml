@@ -40,9 +40,9 @@
         <field name="name">tms.route.report.view.graph</field>
         <field name="model">tms.route</field>
         <field name="arch" type="xml">
-            <graph string="Route revenue" type="bar">
+            <graph string="Route profit" type="bar">
                 <field name="name" type="row" />
-                <field name="total_revenue" string="Revenues" type="measure" />
+                <field name="total_revenue" string="Profit" type="measure" />
             </graph>
         </field>
     </record>
@@ -56,7 +56,7 @@
                 <field name="name" type="row" />
                 <field name="total_expenses" type="measure" string="Total Expenses" />
                 <field name="total_income" type="measure" string="Total Income" />
-                <field name="total_revenue" type="measure" string="Total Revenue" />
+                <field name="total_revenue" type="measure" string="Total Profit" />
             </pivot>
         </field>
     </record>

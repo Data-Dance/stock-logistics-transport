@@ -180,6 +180,69 @@ class TestAccountAnalyticLine(TestTMSAccountCommon):
         )
         self.assertEqual(route.total_expenses, 25)
 
+    def _trip_line(self, trip, amount, name="Line"):
+        return self.env["account.analytic.line"].create(
+            {
+                "name": name,
+                "amount": amount,
+                self.order_plan._column_name(): trip.analytic_account_id.id,
+            }
+        )
+
+    def test_trip_totals_follow_line_changes(self):
+        """Income, expenses and profit are sums of the analytic lines: deleting,
+        changing or reversing a line is reflected, not only creating one."""
+        self.env.user.group_ids = [(4, self.order_plan_group.id)]
+        trip = self._create_trip()
+        income = self._trip_line(trip, 1000, "Freight")
+        fuel = self._trip_line(trip, -300, "Fuel")
+        toll = self._trip_line(trip, -120, "Toll")
+        self.assertEqual(trip.total_income, 1000)
+        self.assertEqual(trip.total_expenses, 420)
+        self.assertEqual(trip.total_revenue, 580)
+        toll.unlink()
+        self.assertEqual(trip.total_expenses, 300)
+        self.assertEqual(trip.total_revenue, 700)
+        fuel.amount = -250
+        self.assertEqual(trip.total_expenses, 250)
+        self.assertEqual(trip.total_revenue, 750)
+        # A credit note posts a negative line against the same account.
+        self._trip_line(trip, -1000, "Credit note")
+        self.assertEqual(trip.total_revenue, -250)
+        income.unlink()
+        self.assertEqual(trip.total_income, 0)
+
+    def test_trip_totals_move_with_the_account(self):
+        self.env.user.group_ids = [(4, self.order_plan_group.id)]
+        trip_a = self._create_trip(name="Trip A")
+        trip_b = self._create_trip(name="Trip B")
+        line = self._trip_line(trip_a, 500)
+        self.assertEqual(trip_a.total_income, 500)
+        line[self.order_plan._column_name()] = trip_b.analytic_account_id
+        self.assertEqual(trip_a.total_income, 0)
+        self.assertEqual(trip_b.total_income, 500)
+
+    def test_route_totals_follow_line_deletion(self):
+        self.env.user.group_ids = [(4, self.route_plan_group.id)]
+        route = self.env["tms.route"].create(
+            {
+                "name": "Route D",
+                "origin_location_id": self.origin.id,
+                "destination_location_id": self.destination.id,
+            }
+        )
+        column = self.route_plan._column_name()
+        lines = self.env["account.analytic.line"].create(
+            [
+                {"name": "In", "amount": 80, column: route.analytic_account_id.id},
+                {"name": "Out", "amount": -30, column: route.analytic_account_id.id},
+            ]
+        )
+        self.assertEqual(route.total_revenue, 50)
+        lines[1].unlink()
+        self.assertEqual(route.total_expenses, 0)
+        self.assertEqual(route.total_revenue, 80)
+
 
 class TestAccountMoveTMS(TestTMSAccountCommon):
     def test_prepare_product_base_line_with_tms_factor(self):
