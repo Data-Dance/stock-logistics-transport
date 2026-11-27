@@ -8,3 +8,4 @@ from . import tms_order
 from . import tms_route
 from . import tms_team
 from . import fleet_vehicle
+from . import ir_ui_view

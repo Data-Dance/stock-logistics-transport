@@ -1,6 +1,8 @@
 # Copyright (C) 2018 - TODAY, Open Source Integrators
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
+import inspect
+
 from odoo import api, fields, models
 
 DRIVER_LICENSE_TYPES = [
@@ -10,6 +12,18 @@ DRIVER_LICENSE_TYPES = [
     ("D", "D - Bus"),
 ]
 LOCATION_TYPES = [("terrestrial", "Terrestrial")]
+
+
+def _partner_forwarder(name):
+    """A driver method that runs the button ``name`` on the driver's partner."""
+
+    def forward(self):
+        return getattr(self.partner_id, name)()
+
+    forward.__name__ = name
+    forward.__qualname__ = f"TmsDriver.{name}"
+    forward.__doc__ = f"Run ``res.partner.{name}`` on the driver's partner."
+    return forward
 
 
 class TmsDriver(models.Model):
@@ -129,11 +143,96 @@ class TmsDriver(models.Model):
     def action_view_stock_serial(self):
         return self.partner_id.action_view_stock_serial()
 
-    # partner_external_map adds map buttons to the partner form, which the
-    # driver form extends; without these, updating tms fails view validation
-    # wherever partner_external_map is installed.
-    def open_map(self):
-        return self.partner_id.open_map()
+    # Buttons other modules add to the partner form
+    #
+    # The driver form extends the partner form, so it shows every object button
+    # any installed module adds there (account_financial_risk's
+    # open_risk_pivot_info, partner_external_map's open_map, ...). View
+    # validation and the button call both look the method up on tms.driver.
+    # Rather than one hand-written forwarder per module, the driver gets one
+    # for each object button of those partner forms that the partner has as a
+    # public record method and the driver lacks; nothing else is forwarded.
 
-    def open_route_map(self):
-        return self.partner_id.open_route_map()
+    # the partner form views the driver form is built on
+    _partner_form_views = ("base.view_partner_form",)
+
+    def _partner_form_button_names(self):
+        """The object buttons of the partner forms the driver form extends,
+        combined as view validation combines them."""
+        names = set()
+        for xmlid in self._partner_form_views:
+            view = self.env.ref(xmlid, raise_if_not_found=False)
+            if not view:
+                continue
+            arch = view.sudo().with_context(validate_view_ids=False)
+            names.update(
+                node.get("name")
+                for node in arch._get_combined_arch().iterfind(".//button")
+                if node.get("type") == "object" and node.get("name")
+            )
+        return names
+
+    @api.model
+    def _is_partner_button_method(self, name):
+        """Whether ``name`` is a public record method of res.partner: not
+        private, not ``@api.private``, not ``@api.model``, no field, class or
+        static method."""
+        if name.startswith("_"):
+            return False
+        partner_cls = type(self.env["res.partner"])
+        method = getattr(partner_cls, name, None)
+        return not (
+            not inspect.isfunction(method)
+            or getattr(method, "_api_model", False)
+            or isinstance(
+                inspect.getattr_static(partner_cls, name, None),
+                classmethod | staticmethod,
+            )
+            or any(
+                getattr(getattr(klass, name, None), "_api_private", False)
+                for klass in partner_cls.__mro__
+            )
+        )
+
+    def _sync_partner_button_forwarders(self):
+        """(Re)build the forwarders on the registry class. Called when the
+        registry is ready and right before a driver view is validated, which
+        during a module update happens before the registry is ready. The new
+        set is computed first and only the difference is applied, so an error
+        or a concurrent request never sees the forwarders missing."""
+        cls = type(self)
+        ours = vars(cls).get("_partner_button_forwarders", frozenset())
+
+        def defined(name):
+            # by tms.driver itself (fields included), not by a forwarder of ours
+            return (name in vars(cls) and name not in ours) or any(
+                name in vars(klass) for klass in cls.__mro__[1:]
+            )
+
+        wanted = frozenset(
+            name
+            for name in self._partner_form_button_names()
+            if not defined(name) and self._is_partner_button_method(name)
+        )
+        for name in ours - wanted:
+            if name in vars(cls):
+                delattr(cls, name)
+        for name in wanted - ours:
+            setattr(cls, name, _partner_forwarder(name))
+        cls._partner_button_forwarders = wanted
+
+    def _drop_partner_button_forwarders(self):
+        cls = type(self)
+        for name in vars(cls).get("_partner_button_forwarders", ()):
+            if name in vars(cls):
+                delattr(cls, name)
+        cls._partner_button_forwarders = frozenset()
+
+    def _register_hook(self):
+        res = super()._register_hook()
+        self._sync_partner_button_forwarders()
+        return res
+
+    def _unregister_hook(self):
+        self._drop_partner_button_forwarders()
+        return super()._unregister_hook()

@@ -7,3 +7,4 @@ from . import test_tms_crew
 from . import test_fleet_vehicle
 from . import test_tms_stage
 from . import test_multi_company
+from . import test_tms_driver_partner_buttons
