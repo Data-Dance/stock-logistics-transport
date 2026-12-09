@@ -2,17 +2,7 @@ import {SaleOrderLineProductField} from "@sale/js/sale_product_field";
 import {x2ManyCommands} from "@web/core/orm_service";
 import {useService} from "@web/core/utils/hooks";
 import {patch} from "@web/core/utils/patch";
-
-function formatDateForOdoo(dateString) {
-    const date = new Date(dateString);
-    const year = date.getFullYear();
-    const month = ("0" + (date.getMonth() + 1)).slice(-2);
-    const day = ("0" + date.getDate()).slice(-2);
-    const hours = ("0" + date.getHours()).slice(-2);
-    const minutes = ("0" + date.getMinutes()).slice(-2);
-    const seconds = ("0" + date.getSeconds()).slice(-2);
-    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
-}
+import {serializeDateTime} from "@web/core/l10n/dates";
 
 /**
  * Configuration a configurator dialog handed back on close, or null when it was
@@ -71,7 +61,13 @@ patch(SaleOrderLineProductField.prototype, {
         );
     },
 
-    async _openTripConfigurator() {
+    /**
+     * Context the trip configurator opens with: the line's current trip values
+     * as the wizard's defaults. Extend it to hand the wizard more of them.
+     *
+     * @returns {Object}
+     */
+    _tripConfiguratorContext() {
         const actionContext = {
             default_product_template_id: this.props.record.data.product_template_id.id,
         };
@@ -83,12 +79,12 @@ patch(SaleOrderLineProductField.prototype, {
                 this.props.record.data.tms_destination_id.id;
         }
         if (this.props.record.data.tms_scheduled_date_start) {
-            actionContext.default_start = formatDateForOdoo(
+            actionContext.default_start = serializeDateTime(
                 this.props.record.data.tms_scheduled_date_start
             );
         }
         if (this.props.record.data.tms_scheduled_date_end) {
-            actionContext.default_end = formatDateForOdoo(
+            actionContext.default_end = serializeDateTime(
                 this.props.record.data.tms_scheduled_date_end
             );
         }
@@ -101,7 +97,11 @@ patch(SaleOrderLineProductField.prototype, {
         if (this.props.record.resId) {
             actionContext.default_order_line_id = this.props.record.resId;
         }
+        return actionContext;
+    },
 
+    async _openTripConfigurator() {
+        const actionContext = this._tripConfiguratorContext();
         this.action.doAction("tms_sale.action_view_trip_sale_order_line", {
             additionalContext: actionContext,
             onClose: async (closeInfo) => {
