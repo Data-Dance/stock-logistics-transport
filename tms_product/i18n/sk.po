@@ -1,0 +1,293 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-09 00:56+0000\n"
+"PO-Revision-Date: 2026-12-09 00:56+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: sk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+
+#. module: tms_product
+#: model_terms:ir.ui.view,arch_db:tms_product.view_production_lot_form
+msgid "<span class=\"o_stat_text\">Vehicle</span>"
+msgstr "<span class=\"o_stat_text\">Vozidlo</span>"
+
+#. module: tms_product
+#: model:ir.model.fields,field_description:tms_product.field_transportable_product__capacity
+msgid "Capacity"
+msgstr "Kapacita"
+
+#. module: tms_product
+#: model:ir.model.fields,field_description:tms_product.field_fleet_vehicle__cargo_type
+msgid "Cargo Type"
+msgstr "Typ nákladu"
+
+#. module: tms_product
+#: model:ir.model.fields,field_description:tms_product.field_transportable_product__create_uid
+msgid "Created by"
+msgstr "Vytvoril"
+
+#. module: tms_product
+#: model:ir.model.fields,field_description:tms_product.field_transportable_product__create_date
+msgid "Created on"
+msgstr "Vytvorené"
+
+#. module: tms_product
+#: model:ir.model.fields,help:tms_product.field_product_product__tms_factor_type
+#: model:ir.model.fields,help:tms_product.field_product_template__tms_factor_type
+msgid ""
+"Determines how the trip will be invoiced to the customer:\n"
+"        - Distance: By the amount of distance traveled\n"
+"        - Weight: By the amount of weight transported"
+msgstr ""
+"Určuje, ako sa preprava fakturuje zákazníkovi:\n"
+"        - Vzdialenosť: podľa prejdenej vzdialenosti\n"
+"        - Hmotnosť: podľa prepravenej hmotnosti"
+
+#. module: tms_product
+#: model:ir.model.fields,help:tms_product.field_product_product__trip_product_type
+#: model:ir.model.fields,help:tms_product.field_product_template__trip_product_type
+msgid "Determines if the product is sold as a trip or as a passenger seat"
+msgstr ""
+"Určuje, či sa produkt predáva ako preprava alebo ako miesto pre cestujúceho"
+
+#. module: tms_product
+#: model:ir.model.fields,field_description:tms_product.field_fleet_vehicle__display_name
+#: model:ir.model.fields,field_description:tms_product.field_product_template__display_name
+#: model:ir.model.fields,field_description:tms_product.field_stock_lot__display_name
+#: model:ir.model.fields,field_description:tms_product.field_stock_move__display_name
+#: model:ir.model.fields,field_description:tms_product.field_stock_picking__display_name
+#: model:ir.model.fields,field_description:tms_product.field_transportable_product__display_name
+msgid "Display Name"
+msgstr "Zobrazovaný názov"
+
+#. module: tms_product
+#: model:ir.model.fields.selection,name:tms_product.selection__product_template__tms_factor_type__distance
+msgid "Distance"
+msgstr "Vzdialenosť"
+
+#. module: tms_product
+#: model:ir.model.fields,field_description:tms_product.field_product_product__tms_factor_distance_uom
+#: model:ir.model.fields,field_description:tms_product.field_product_template__tms_factor_distance_uom
+msgid "Distance Unit of Measure"
+msgstr "Merná jednotka vzdialenosti"
+
+#. module: tms_product
+#: model:ir.model.fields,field_description:tms_product.field_fleet_vehicle__id
+#: model:ir.model.fields,field_description:tms_product.field_product_template__id
+#: model:ir.model.fields,field_description:tms_product.field_stock_lot__id
+#: model:ir.model.fields,field_description:tms_product.field_stock_move__id
+#: model:ir.model.fields,field_description:tms_product.field_stock_picking__id
+#: model:ir.model.fields,field_description:tms_product.field_transportable_product__id
+msgid "ID"
+msgstr "ID"
+
+#. module: tms_product
+#: model_terms:ir.ui.view,arch_db:tms_product.fleet_vehicle_view_form
+msgid "Inventory"
+msgstr "Sklad"
+
+#. module: tms_product
+#: model:ir.model.fields,field_description:tms_product.field_product_product__tms_vehicle
+#: model:ir.model.fields,field_description:tms_product.field_product_template__tms_vehicle
+msgid "Is a Vehicle"
+msgstr "Je vozidlo"
+
+#. module: tms_product
+#: model:ir.model.fields,field_description:tms_product.field_product_product__tms_trip
+#: model:ir.model.fields,field_description:tms_product.field_product_template__tms_trip
+msgid "Is a trip service"
+msgstr "Je služba prepravy"
+
+#. module: tms_product
+#: model:ir.model.fields,field_description:tms_product.field_transportable_product__write_uid
+msgid "Last Updated by"
+msgstr "Naposledy upravil"
+
+#. module: tms_product
+#: model:ir.model.fields,field_description:tms_product.field_transportable_product__write_date
+msgid "Last Updated on"
+msgstr "Naposledy upravené"
+
+#. module: tms_product
+#: model:ir.model,name:tms_product.model_stock_lot
+msgid "Lot/Serial"
+msgstr "Šarža/sériové číslo"
+
+#. module: tms_product
+#: model:ir.model.fields,field_description:tms_product.field_transportable_product__measure_type
+msgid "Measure by:"
+msgstr "Merať podľa:"
+
+#. module: tms_product
+#: model:ir.model.fields,field_description:tms_product.field_product_product__model_id
+#: model:ir.model.fields,field_description:tms_product.field_product_template__model_id
+msgid "Model"
+msgstr "Model"
+
+#. module: tms_product
+#: model:ir.model.fields.selection,name:tms_product.selection__product_template__trip_product_type__trip
+msgid "New trip"
+msgstr "Nová preprava"
+
+#. module: tms_product
+#: model:ir.model,name:tms_product.model_product_template
+#: model:ir.model.fields,field_description:tms_product.field_fleet_vehicle__product_id
+#: model:ir.model.fields,field_description:tms_product.field_transportable_product__product_id
+msgid "Product"
+msgstr "Produkt"
+
+#. module: tms_product
+#: model:ir.model.fields.selection,name:tms_product.selection__fleet_vehicle__cargo_type__products
+msgid "Products"
+msgstr "Produkty"
+
+#. module: tms_product
+#: model_terms:ir.ui.view,arch_db:tms_product.fleet_vehicle_view_form
+msgid "Receiving"
+msgstr "Príjem"
+
+#. module: tms_product
+#: model:ir.model.fields.selection,name:tms_product.selection__product_template__trip_product_type__seat
+msgid "Seat"
+msgstr "Miesto (sedadlo)"
+
+#. module: tms_product
+#: model:ir.model.fields,field_description:tms_product.field_fleet_vehicle__lot_id
+msgid "Serial #"
+msgstr "Sériové č."
+
+#. module: tms_product
+#: model:ir.model,name:tms_product.model_stock_move
+msgid "Stock Move"
+msgstr "Skladový pohyb"
+
+#. module: tms_product
+#: model:ir.model.fields,field_description:tms_product.field_fleet_vehicle__stock_picking_id
+msgid "Stock Picking"
+msgstr "Skladová operácia"
+
+#. module: tms_product
+#: model:product.template,name:tms_product.product_tms_seat_service
+msgid "TMS Seat Service"
+msgstr "Služba TMS – miestenka"
+
+#. module: tms_product
+#: model_terms:ir.ui.view,arch_db:tms_product.product_template_search_view_tms
+msgid "TMS Seat Services"
+msgstr "Služby TMS – miestenky"
+
+#. module: tms_product
+#: model:product.template,name:tms_product.product_tms_trip_service
+msgid "TMS Trip Service"
+msgstr "Služba TMS – preprava"
+
+#. module: tms_product
+#: model_terms:ir.ui.view,arch_db:tms_product.product_template_search_view_tms
+msgid "TMS Trip Services"
+msgstr "Služby TMS – prepravy"
+
+#. module: tms_product
+#. odoo-python
+#: code:addons/tms_product/models/stock_move.py:0
+msgid ""
+"The product '%s' is configure to create a fleet vehicle but vehicle model is"
+" not configured in the product."
+msgstr ""
+"Produkt '%s' je nastavený na vytvorenie vozidla vozového parku, ale v "
+"produkte nie je nastavený model vozidla."
+
+#. module: tms_product
+#: model:ir.model.fields,field_description:tms_product.field_product_product__tms_factor_type
+#: model:ir.model.fields,field_description:tms_product.field_product_template__tms_factor_type
+msgid "Tms Factor Type"
+msgstr "Typ faktora TMS"
+
+#. module: tms_product
+#: model:ir.model.fields,field_description:tms_product.field_stock_picking__tms_vehicle_ids
+msgid "Tms Vehicle"
+msgstr "Vozidlo TMS"
+
+#. module: tms_product
+#: model:ir.model.fields,field_description:tms_product.field_stock_picking__tms_vehicle_count
+msgid "Tms Vehicle Count"
+msgstr "Počet vozidiel TMS"
+
+#. module: tms_product
+#: model:ir.model,name:tms_product.model_stock_picking
+msgid "Transfer"
+msgstr "Prevod"
+
+#. module: tms_product
+#: model:ir.model,name:tms_product.model_transportable_product
+#: model:ir.model.fields,field_description:tms_product.field_fleet_vehicle__transportable_product_ids
+msgid "Transportable Product"
+msgstr "Prepravovaný produkt"
+
+#. module: tms_product
+#: model:ir.model.fields,field_description:tms_product.field_product_product__trip_product_type
+#: model:ir.model.fields,field_description:tms_product.field_product_template__trip_product_type
+msgid "Trip Product Type"
+msgstr "Typ produktu prepravy"
+
+#. module: tms_product
+#: model:ir.model.fields.selection,name:tms_product.selection__transportable_product__measure_type__unit
+msgid "Unit"
+msgstr "Kus"
+
+#. module: tms_product
+#: model:ir.model.fields,field_description:tms_product.field_transportable_product__unit_uom
+msgid "Unit Uom"
+msgstr "MJ kusov"
+
+#. module: tms_product
+#: model:ir.model,name:tms_product.model_fleet_vehicle
+#: model:ir.model.fields,field_description:tms_product.field_stock_lot__vehicle_id
+#: model:ir.model.fields,field_description:tms_product.field_transportable_product__vehicle_id
+msgid "Vehicle"
+msgstr "Vozidlo"
+
+#. module: tms_product
+#: model:ir.model.fields,field_description:tms_product.field_product_product__vehicle_type
+#: model:ir.model.fields,field_description:tms_product.field_product_template__vehicle_type
+msgid "Vehicle Type"
+msgstr "Typ vozidla"
+
+#. module: tms_product
+#. odoo-python
+#: code:addons/tms_product/models/stock_lot.py:0
+msgid "Vehicle for Lot/Serial Number: %s"
+msgstr "Vozidlo pre šaržu/sériové číslo: %s"
+
+#. module: tms_product
+#: model_terms:ir.ui.view,arch_db:tms_product.view_picking_form
+msgid "Vehicles"
+msgstr "Vozidlá"
+
+#. module: tms_product
+#: model:ir.model.fields.selection,name:tms_product.selection__fleet_vehicle__cargo_type__volume
+#: model:ir.model.fields.selection,name:tms_product.selection__transportable_product__measure_type__volume
+msgid "Volume"
+msgstr "Objem"
+
+#. module: tms_product
+#: model:ir.model.fields,field_description:tms_product.field_transportable_product__volume_uom
+msgid "Volume Uom"
+msgstr "MJ objemu"
+
+#. module: tms_product
+#: model:ir.model.fields.selection,name:tms_product.selection__product_template__tms_factor_type__weight
+msgid "Weight"
+msgstr "Hmotnosť"
+
+#. module: tms_product
+#: model:ir.model.fields,field_description:tms_product.field_product_product__tms_factor_weight_uom
+#: model:ir.model.fields,field_description:tms_product.field_product_template__tms_factor_weight_uom
+msgid "Weight Unit of Measure"
+msgstr "Merná jednotka hmotnosti"

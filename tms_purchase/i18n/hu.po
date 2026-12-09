@@ -1,0 +1,129 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-09 00:56+0000\n"
+"PO-Revision-Date: 2026-12-09 00:56+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: hu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: tms_purchase
+#: model_terms:ir.ui.view,arch_db:tms_purchase.fleet_vehicle_view_form
+msgid "<span class=\"o_stat_text\">Purchase order</span>"
+msgstr "<span class=\"o_stat_text\">Beszerzési rendelés</span>"
+
+#. module: tms_purchase
+#: model_terms:ir.ui.view,arch_db:tms_purchase.purchase_order_form
+msgid "<span class=\"o_stat_text\">Trip</span>"
+msgstr "<span class=\"o_stat_text\">Fuvar</span>"
+
+#. module: tms_purchase
+#: model:ir.model.fields,field_description:tms_purchase.field_fleet_vehicle__display_name
+#: model:ir.model.fields,field_description:tms_purchase.field_purchase_order__display_name
+#: model:ir.model.fields,field_description:tms_purchase.field_stock_move__display_name
+#: model:ir.model.fields,field_description:tms_purchase.field_tms_driver__display_name
+#: model:ir.model.fields,field_description:tms_purchase.field_tms_order__display_name
+msgid "Display Name"
+msgstr "Megjelenített név"
+
+#. module: tms_purchase
+#: model:ir.model.fields,field_description:tms_purchase.field_fleet_vehicle__id
+#: model:ir.model.fields,field_description:tms_purchase.field_purchase_order__id
+#: model:ir.model.fields,field_description:tms_purchase.field_stock_move__id
+#: model:ir.model.fields,field_description:tms_purchase.field_tms_driver__id
+#: model:ir.model.fields,field_description:tms_purchase.field_tms_order__id
+msgid "ID"
+msgstr "ID"
+
+#. module: tms_purchase
+#: model:ir.model,name:tms_purchase.model_tms_driver
+msgid "Model for TMS drivers"
+msgstr "TMS sofőrök modellje"
+
+#. module: tms_purchase
+#: model:ir.model.fields,field_description:tms_purchase.field_purchase_order__order_vehicle_count
+msgid "Order Vehicle Count"
+msgstr "Rendelt járművek száma"
+
+#. module: tms_purchase
+#: model:ir.model.fields,field_description:tms_purchase.field_tms_order__purchase_ids
+msgid "Purchase"
+msgstr "Beszerzés"
+
+#. module: tms_purchase
+#: model:ir.model,name:tms_purchase.model_purchase_order
+#: model:ir.model.fields,field_description:tms_purchase.field_fleet_vehicle__purchase_order_id
+msgid "Purchase Order"
+msgstr "Beszerzési rendelés"
+
+#. module: tms_purchase
+#: model:ir.model.fields,field_description:tms_purchase.field_tms_order__purchase_order_count
+msgid "Purchase Order Count"
+msgstr "Beszerzési rendelések száma"
+
+#. module: tms_purchase
+#. odoo-python
+#: code:addons/tms_purchase/models/fleet_vehicle.py:0
+msgid "Purchase order: %s"
+msgstr "Beszerzési rendelés: %s"
+
+#. module: tms_purchase
+#. odoo-python
+#: code:addons/tms_purchase/models/tms_order.py:0
+msgid "Purchase orders for Trip %s"
+msgstr "Beszerzési rendelések a fuvarhoz: %s"
+
+#. module: tms_purchase
+#: model_terms:ir.ui.view,arch_db:tms_purchase.tms_order_view_form
+msgid "Purchases"
+msgstr "Beszerzések"
+
+#. module: tms_purchase
+#: model:ir.model,name:tms_purchase.model_stock_move
+msgid "Stock Move"
+msgstr "Készletmozgás"
+
+#. module: tms_purchase
+#: model:ir.model,name:tms_purchase.model_tms_order
+msgid "Transport Management System Order"
+msgstr "Fuvarirányítási rendszer – fuvar"
+
+#. module: tms_purchase
+#: model:ir.model.fields,field_description:tms_purchase.field_purchase_order__trip_id
+#: model_terms:ir.ui.view,arch_db:tms_purchase.purchase_order_form
+msgid "Trip"
+msgstr "Fuvar"
+
+#. module: tms_purchase
+#. odoo-python
+#: code:addons/tms_purchase/models/purchase_order.py:0
+msgid "Trip: %s"
+msgstr "Fuvar: %s"
+
+#. module: tms_purchase
+#: model:ir.model,name:tms_purchase.model_fleet_vehicle
+#: model:ir.model.fields,field_description:tms_purchase.field_purchase_order__vehicle_ids
+msgid "Vehicle"
+msgstr "Jármű"
+
+#. module: tms_purchase
+#: model:ir.model.fields,field_description:tms_purchase.field_purchase_order__vehicle_count
+msgid "Vehicle Count"
+msgstr "Járművek száma"
+
+#. module: tms_purchase
+#: model_terms:ir.ui.view,arch_db:tms_purchase.purchase_order_form
+msgid "Vehicles"
+msgstr "Járművek"
+
+#. module: tms_purchase
+#. odoo-python
+#: code:addons/tms_purchase/models/purchase_order.py:0
+msgid "Vehicles from purchase order %s"
+msgstr "Járművek a beszerzési rendelésből: %s"
