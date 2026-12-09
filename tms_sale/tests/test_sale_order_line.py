@@ -2,7 +2,6 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
 from datetime import datetime, timedelta
-from unittest.mock import PropertyMock, patch
 
 from odoo.exceptions import ValidationError
 
@@ -105,24 +104,11 @@ class TestSaleOrderLineTms(BaseCommon):
         self.assertEqual(line.tms_factor, route.distance)
         self.assertEqual(line.tms_factor_uom, route.distance_uom.name)
 
-    def test_prepare_tms_values_int_duration(self):
-        line = self._create_line()
-        with (
-            patch.object(
-                type(line),
-                "tms_scheduled_date_end",
-                new_callable=PropertyMock,
-                return_value=7200,
-            ),
-            patch.object(
-                type(line),
-                "tms_scheduled_date_start",
-                new_callable=PropertyMock,
-                return_value=0,
-            ),
-        ):
-            vals = line._prepare_tms_values(so_id=line.order_id.id, sol_id=line.id)
-        self.assertEqual(vals["scheduled_duration"], 2.0)
+    def test_prepare_tms_values_with_one_date(self):
+        line = self._create_line(tms_scheduled_date_end=False)
+        vals = line._prepare_tms_values(so_id=line.order_id.id, sol_id=line.id)
+        self.assertEqual(vals["scheduled_duration"], 0.0)
+        self.assertIsNone(vals["scheduled_date_end"])
 
     def test_update_tickets(self):
         line = self._create_line()

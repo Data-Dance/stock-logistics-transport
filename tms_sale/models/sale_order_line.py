@@ -1,6 +1,5 @@
 # Copyright (C) 2019 Open Source Integrators
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-from datetime import timedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
@@ -154,11 +153,11 @@ class SaleOrderLine(models.Model):
         Prepare the values to create a new TMS Order from a sale order.
         """
         self.ensure_one()
-        duration = self.tms_scheduled_date_end - self.tms_scheduled_date_start
-        if isinstance(duration, int):
-            duration = timedelta(seconds=duration)
-        duration_in_s = duration.total_seconds()
-        hours = duration_in_s / 3600
+        start = self.tms_scheduled_date_start
+        end = self.tms_scheduled_date_end
+        # A line may carry only one of the two dates: the trip then has no
+        # planned duration, instead of failing on bool - datetime.
+        hours = (end - start).total_seconds() / 3600 if start and end else 0.0
         return {
             "sale_id": kwargs.get("so_id", False),
             "sale_line_id": kwargs.get("sol_id", False),

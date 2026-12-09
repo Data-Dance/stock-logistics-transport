@@ -3,6 +3,8 @@
 
 from datetime import datetime, timedelta
 
+from odoo import Command
+
 from odoo.addons.base.tests.common import BaseCommon
 
 
@@ -82,6 +84,20 @@ class TestTmsSale(BaseCommon):
         self.assertEqual(vals["origin_id"], self.origin.id)
         self.assertEqual(vals["destination_id"], self.destination.id)
         self.assertEqual(vals["scheduled_duration"], 2.0)
+
+    def test_order_saved_with_only_a_start_date(self):
+        # Saving an order whose trip line has a start but no end date used to
+        # fail on bool - datetime while creating the trip.
+        vals = self._create_sale_order_line_vals()
+        vals["tms_scheduled_date_end"] = False
+        order = self.env["sale.order"].create(
+            {"partner_id": self.partner.id, "order_line": [Command.create(vals)]}
+        )
+        trip = order.tms_order_ids
+        self.assertEqual(len(trip), 1)
+        self.assertEqual(trip.scheduled_date_start, order.order_line.tms_scheduled_date_start)
+        self.assertFalse(trip.scheduled_date_end)
+        self.assertEqual(trip.scheduled_duration, 0.0)
 
     def test_sale_order_creates_tms_orders(self):
         order = self._create_order_with_trip_line()
