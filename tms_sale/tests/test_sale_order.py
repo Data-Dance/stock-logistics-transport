@@ -262,6 +262,23 @@ class TestTmsSale(BaseCommon):
         order._post_tms_message(tms_order)
         self.assertGreater(len(order.message_ids), initial_messages)
 
+    def test_post_tms_message_is_a_note_not_an_email(self):
+        """The "created from" message on the trip is an internal note: it
+        must not queue an email, which has no recipient and only fails."""
+        order = self._create_order_with_trip_line()
+        tms_order = order.tms_order_ids
+        mails_before = self.env["mail.mail"].sudo().search([])
+        order._post_tms_message(tms_order)
+        new_mails = self.env["mail.mail"].sudo().search([]) - mails_before
+        self.assertFalse(new_mails)
+        note = tms_order.message_ids.filtered(
+            lambda m: m.model == "tms.order" and order.name in (m.body or "")
+        )
+        self.assertTrue(note)
+        self.assertEqual(note[:1].message_type, "notification")
+        self.assertEqual(note[:1].subtype_id, self.env.ref("mail.mt_note"))
+        self.assertFalse(note[:1].notification_ids.filtered("notification_type"))
+
     def test_state_non_sale_resets_tms_stage_to_draft(self):
         order = self._create_order_with_trip_line()
         tms_order = order.tms_order_ids

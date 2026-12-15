@@ -101,11 +101,10 @@ class SaleOrder(models.Model):
         """
         self.ensure_one()
         for tms_order in tms_orders:
-            tms_order.message_mail_with_source(
+            tms_order.message_post_with_source(
                 "mail.message_origin_link",
                 render_values={"self": tms_order, "origin": self},
-                subtype_id=self.env.ref("mail.mt_note").id,
-                author_id=self.env.user.partner_id.id,
+                subtype_xmlid="mail.mt_note",
             )
             message = self.env._(
                 "Transport Order(s) Created: %s",
