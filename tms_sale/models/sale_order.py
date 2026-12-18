@@ -178,7 +178,10 @@ class SaleOrder(models.Model):
                     ", ".join(blocked.mapped("name")),
                 )
             )
-        to_delete.unlink()
+        # As superuser, like the creation in ``_action_create_new_trips``: whoever
+        # may edit the order line may drop its unstarted trips with it, without
+        # the right to delete trips on their own. Only this order's trips, then.
+        to_delete.filtered(lambda t: t.sale_id == self).sudo().unlink()
 
     def _tms_stage_for_state(self, state):
         """Trip stage matching a sale order state, or None to leave trips alone."""

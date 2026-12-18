@@ -4,6 +4,8 @@
 from datetime import datetime, timedelta
 
 from odoo import Command
+from odoo.exceptions import AccessError
+from odoo.tests import new_test_user
 
 from odoo.addons.base.tests.common import BaseCommon
 
@@ -142,6 +144,26 @@ class TestTmsSale(BaseCommon):
         tms_order = order.tms_order_ids
         order.write({"order_line": [(2, line.id, 0)]})
         self.assertFalse(tms_order.exists())
+
+    def test_remove_line_without_right_to_delete_trips(self):
+        """A salesperson who may only read trips can still drop a transport line
+        from their quotation: its unstarted trip goes with it."""
+        user = new_test_user(
+            self.env,
+            login="tms_sale_reader",
+            groups="sales_team.group_sale_salesman,tms.group_tms_user",
+        )
+        other_trip = self._create_order_with_trip_line().tms_order_ids
+        order = self._create_order_with_trip_line()
+        order.user_id = user
+        order = order.with_user(user)
+        tms_order = order.tms_order_ids
+        self.assertTrue(tms_order)
+        with self.assertRaises(AccessError):
+            tms_order.with_user(user).unlink()
+        order.write({"order_line": [Command.delete(order.order_line.id)]})
+        self.assertFalse(tms_order.exists())
+        self.assertTrue(other_trip.exists())
 
     def test_line_write_syncs_tms_order_fields(self):
         order = self._create_order_with_trip_line()
